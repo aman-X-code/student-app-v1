@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../../core/router/app_router.dart'; // Assuming you have this router setup
+import 'package:shared_preferences/shared_preferences.dart'; // Import shared_preferences
+import '../../../core/router/app_router.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -23,9 +24,15 @@ class _LoginScreenState extends State<LoginScreen> {
       // In a real app, you would integrate with your authentication backend here.
       // For example: await yourAuthService.signInWithGoogle();
 
+      // On successful sign-in, save the login and confetti state
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('isLoggedIn', true);
+      await prefs.setBool('showConfetti', true); // Set confetti flag
+
+
       if (mounted) {
-        // On successful sign-in, navigate to the home or success screen
-        Navigator.of(context).pushReplacementNamed(AppRouter.success);
+        // Navigate to the main dashboard, replacing the login screen
+        Navigator.of(context).pushReplacementNamed(AppRouter.dashboard);
       }
     } catch (error) {
       // If sign-in fails, show an error message to the user
@@ -115,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
               // Google Sign In Button, shifted up from the center
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 220.0), // This pushes the button up
+                  padding: const EdgeInsets.only(bottom: 80.0), // This pushes the button up
                   child: Center(
                     child: Container(
                       width: double.infinity,

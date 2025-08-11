@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'core/theme/app_theme.dart';
@@ -24,6 +23,7 @@ void main() async {
     ),
   );
 
+  // We no longer check for login status here.
   runApp(const ProviderScope(child: StudentApp()));
 }
 
@@ -40,6 +40,7 @@ class StudentApp extends ConsumerWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
+      // The app will now always start with the SplashScreen.
       home: const SplashScreen(),
       onGenerateRoute: AppRouter.generateRoute,
     );

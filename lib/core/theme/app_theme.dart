@@ -14,11 +14,11 @@ class AppTheme {
   static const Color lightOnSurface = Color(0xFF1E293B);
   static const Color lightSecondaryContainer = Color(0xFFF1F5F9);
 
-  // Dark theme colors
-  static const Color darkBackground = Color(0xFF0F172A);
-  static const Color darkSurface = Color(0xFF1E293B);
-  static const Color darkOnSurface = Color(0xFFF1F5F9);
-  static const Color darkSecondaryContainer = Color(0xFF334155);
+  // Dark theme colors - UPDATED to a true black theme
+  static const Color darkBackground = Color(0xFF121212);
+  static const Color darkSurface = Color(0xFF1E1E1E);
+  static const Color darkOnSurface = Color(0xFFE0E0E0);
+  static const Color darkSecondaryContainer = Color(0xFF2C2C2C);
 
   static ThemeData get lightTheme {
     return ThemeData(
@@ -69,42 +69,23 @@ class AppTheme {
   }
 
   static TextTheme _textTheme(Color color) {
-    return GoogleFonts.interTextTheme().copyWith(
-      displayLarge: GoogleFonts.inter(
-        fontSize: 32,
-        fontWeight: FontWeight.w700,
-        color: color,
-      ),
-      displayMedium: GoogleFonts.inter(
-        fontSize: 28,
-        fontWeight: FontWeight.w600,
-        color: color,
-      ),
-      headlineLarge: GoogleFonts.inter(
-        fontSize: 24,
-        fontWeight: FontWeight.w600,
-        color: color,
-      ),
-      headlineMedium: GoogleFonts.inter(
-        fontSize: 20,
-        fontWeight: FontWeight.w500,
-        color: color,
-      ),
-      bodyLarge: GoogleFonts.inter(
-        fontSize: 16,
-        fontWeight: FontWeight.w400,
-        color: color,
-      ),
-      bodyMedium: GoogleFonts.inter(
-        fontSize: 14,
-        fontWeight: FontWeight.w400,
-        color: color,
-      ),
-      bodySmall: GoogleFonts.inter(
-        fontSize: 12,
-        fontWeight: FontWeight.w400,
-        color: color.withOpacity(0.7),
-      ),
+    final baseTextTheme = GoogleFonts.quicksandTextTheme();
+    return baseTextTheme.copyWith(
+      displayLarge: baseTextTheme.displayLarge?.copyWith(fontWeight: FontWeight.w700, color: color),
+      displayMedium: baseTextTheme.displayMedium?.copyWith(fontWeight: FontWeight.w600, color: color),
+      displaySmall: baseTextTheme.displaySmall?.copyWith(fontWeight: FontWeight.w600, color: color),
+      headlineLarge: baseTextTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w600, color: color),
+      headlineMedium: baseTextTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w500, color: color),
+      headlineSmall: baseTextTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w500, color: color),
+      titleLarge: baseTextTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500, color: color),
+      titleMedium: baseTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500, color: color),
+      titleSmall: baseTextTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500, color: color),
+      bodyLarge: baseTextTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w400, color: color),
+      bodyMedium: baseTextTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w400, color: color),
+      bodySmall: baseTextTheme.bodySmall?.copyWith(fontWeight: FontWeight.w400, color: color.withOpacity(0.7)),
+      labelLarge: baseTextTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600, color: color),
+      labelMedium: baseTextTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600, color: color),
+      labelSmall: baseTextTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600, color: color),
     );
   }
 
@@ -118,7 +99,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        textStyle: GoogleFonts.inter(
+        textStyle: GoogleFonts.quicksand( // Changed from Inter to Quicksand
           fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
@@ -135,7 +116,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        textStyle: GoogleFonts.inter(
+        textStyle: GoogleFonts.quicksand( // Changed from Inter to Quicksand
           fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
@@ -183,7 +164,7 @@ class AppTheme {
       elevation: 0,
       backgroundColor: isDark ? darkBackground : lightBackground,
       surfaceTintColor: Colors.transparent,
-      titleTextStyle: GoogleFonts.inter(
+      titleTextStyle: GoogleFonts.quicksand( // Changed from Inter to Quicksand
         fontSize: 20,
         fontWeight: FontWeight.w600,
         color: isDark ? darkOnSurface : lightOnSurface,
