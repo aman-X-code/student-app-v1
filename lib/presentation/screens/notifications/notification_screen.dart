@@ -30,16 +30,58 @@ class NotificationScreen extends StatefulWidget {
 class _NotificationScreenState extends State<NotificationScreen> {
   // Mock data for notifications
   final List<NotificationData> _todayNotifications = [
-    NotificationData(category: 'HOLIDAY', title: 'Diwali \'24', subtitle: 'Tap to explore more', tagText: 'NEW NOTICE', tagColor: Colors.blue, isRead: false),
-    NotificationData(category: 'MATHS', title: 'Ch. 2 | Exercises...', subtitle: 'Tap to explore more', tagText: 'NEW HOMEWORK', tagColor: Colors.orange, isRead: false),
-    NotificationData(category: 'PAY FEES', title: '5 days left', subtitle: 'Tap to pay', tagText: 'PENDING DUES', tagColor: Colors.red, isRead: false),
-    NotificationData(category: 'PAY FEES', title: 'Last day left', subtitle: 'Tap to pay', tagText: 'PENDING DUES', tagColor: Colors.red, isRead: false),
-    NotificationData(category: 'PAY FEES', title: 'Your dues are pending', subtitle: 'Tap to pay', tagText: 'PENDING DUES', tagColor: Colors.red, isRead: false),
-    NotificationData(category: '1st Installment', title: '01 Apr - 31 May', subtitle: 'Tap to get receipt', tagText: 'FEES PAID', tagColor: Colors.green, isRead: false),
+    NotificationData(
+        category: 'HOLIDAY',
+        title: 'Diwali \'24',
+        subtitle: 'Tap to explore more',
+        tagText: 'NEW NOTICE',
+        tagColor: Colors.blue,
+        isRead: false),
+    NotificationData(
+        category: 'MATHS',
+        title: 'Ch. 2 | Exercises...',
+        subtitle: 'Tap to explore more',
+        tagText: 'NEW HOMEWORK',
+        tagColor: Colors.orange,
+        isRead: false),
+    NotificationData(
+        category: 'PAY FEES',
+        title: '5 days left',
+        subtitle: 'Tap to pay',
+        tagText: 'PENDING DUES',
+        tagColor: Colors.red,
+        isRead: false),
+    NotificationData(
+        category: 'PAY FEES',
+        title: 'Last day left',
+        subtitle: 'Tap to pay',
+        tagText: 'PENDING DUES',
+        tagColor: Colors.red,
+        isRead: false),
+    NotificationData(
+        category: 'PAY FEES',
+        title: 'Your dues are pending',
+        subtitle: 'Tap to pay',
+        tagText: 'PENDING DUES',
+        tagColor: Colors.red,
+        isRead: false),
+    NotificationData(
+        category: '1st Installment',
+        title: '01 Apr - 31 May',
+        subtitle: 'Tap to get receipt',
+        tagText: 'FEES PAID',
+        tagColor: Colors.green,
+        isRead: false),
   ];
 
   final List<NotificationData> _yesterdayNotifications = [
-    NotificationData(category: 'HOLIDAY', title: 'Diwali \'24', subtitle: 'Tap to explore more', tagText: 'NEW NOTICE', tagColor: Colors.blue, isRead: true),
+    NotificationData(
+        category: 'HOLIDAY',
+        title: 'Diwali \'24',
+        subtitle: 'Tap to explore more',
+        tagText: 'NEW NOTICE',
+        tagColor: Colors.blue,
+        isRead: true),
   ];
 
   @override
@@ -49,40 +91,41 @@ class _NotificationScreenState extends State<NotificationScreen> {
       appBar: AppBar(
         title: const Text('Notifications'),
         centerTitle: true,
-        backgroundColor: theme.colorScheme.background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
-        foregroundColor: theme.colorScheme.onBackground,
+        foregroundColor: theme.colorScheme.onSurface,
       ),
       body: ListView(
+        physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.all(20.0),
         children: [
           _buildSectionHeader('Today', context),
           const SizedBox(height: 16),
           ..._todayNotifications.map((notification) => Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
-            child: NotificationItem(
-              category: notification.category,
-              title: notification.title,
-              subtitle: notification.subtitle,
-              tagText: notification.tagText,
-              tagColor: notification.tagColor,
-              isRead: notification.isRead,
-            ),
-          )),
+                padding: const EdgeInsets.only(bottom: 12.0),
+                child: NotificationItem(
+                  category: notification.category,
+                  title: notification.title,
+                  subtitle: notification.subtitle,
+                  tagText: notification.tagText,
+                  tagColor: notification.tagColor,
+                  isRead: notification.isRead,
+                ),
+              )),
           const SizedBox(height: 24),
           _buildSectionHeader('Yesterday', context),
           const SizedBox(height: 16),
           ..._yesterdayNotifications.map((notification) => Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
-            child: NotificationItem(
-              category: notification.category,
-              title: notification.title,
-              subtitle: notification.subtitle,
-              tagText: notification.tagText,
-              tagColor: notification.tagColor,
-              isRead: notification.isRead,
-            ),
-          )),
+                padding: const EdgeInsets.only(bottom: 12.0),
+                child: NotificationItem(
+                  category: notification.category,
+                  title: notification.title,
+                  subtitle: notification.subtitle,
+                  tagText: notification.tagText,
+                  tagColor: notification.tagColor,
+                  isRead: notification.isRead,
+                ),
+              )),
         ],
       ),
     );
@@ -92,9 +135,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
     return Text(
       title,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-        fontWeight: FontWeight.bold,
-      ),
+            color:
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+            fontWeight: FontWeight.bold,
+          ),
     );
   }
 }

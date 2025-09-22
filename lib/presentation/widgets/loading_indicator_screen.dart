@@ -48,7 +48,7 @@ class _LoadingIndicatorScreenState extends State<LoadingIndicatorScreen> with Ti
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: theme.colorScheme.background,
+      backgroundColor: theme.colorScheme.surface,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -86,7 +86,7 @@ class _LoadingIndicatorScreenState extends State<LoadingIndicatorScreen> with Ti
                 _quote,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.7),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ).animate().fade(delay: 300.ms, duration: 500.ms),
             ),

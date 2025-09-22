@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class StudentMenuItem extends StatelessWidget {
   final String name;
   final String studentClass;
+  final String avatarUrl; // Added to display the student's avatar
   final bool isSelected;
   final VoidCallback onSelect;
   final VoidCallback onRemove;
@@ -11,6 +12,7 @@ class StudentMenuItem extends StatelessWidget {
     super.key,
     required this.name,
     required this.studentClass,
+    required this.avatarUrl,
     required this.isSelected,
     required this.onSelect,
     required this.onRemove,
@@ -27,46 +29,76 @@ class StudentMenuItem extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
           decoration: BoxDecoration(
-            color: isSelected ? theme.colorScheme.primary.withOpacity(0.1) : Colors.transparent,
+            color: isSelected
+                ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isSelected ? theme.colorScheme.primary : Colors.grey.shade300,
+              color:
+                  isSelected ? theme.colorScheme.primary : Colors.grey.shade300,
               width: isSelected ? 1.5 : 1.0,
             ),
           ),
           child: Row(
             children: [
               // Avatar
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: theme.colorScheme.primary.withOpacity(0.2),
-                child: Icon(
-                  Icons.person_outline_rounded,
-                  color: theme.colorScheme.primary,
-                  size: 24,
+              // Direct test - load images directly
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.blue, width: 2),
+                ),
+                child: ClipOval(
+                  child: name == 'Pratibha'
+                      ? Image.asset(
+                          'assets/images/female.png',
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.red,
+                              child: const Icon(Icons.error,
+                                  color: Colors.white, size: 22),
+                            );
+                          },
+                        )
+                      : Image.asset(
+                          'assets/images/male.png',
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.red,
+                              child: const Icon(Icons.error,
+                                  color: Colors.white, size: 22),
+                            );
+                          },
+                        ),
                 ),
               ),
               const SizedBox(width: 16),
               // Name and Class
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Class $studentClass',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurface.withOpacity(0.7),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Class $studentClass',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const Spacer(),
               // More options button
               PopupMenuButton<String>(
                 onSelected: (value) {
@@ -82,7 +114,7 @@ class StudentMenuItem extends StatelessWidget {
                 ],
                 icon: Icon(
                   Icons.more_horiz_rounded,
-                  color: theme.colorScheme.onSurface.withOpacity(0.6),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
               ),
             ],

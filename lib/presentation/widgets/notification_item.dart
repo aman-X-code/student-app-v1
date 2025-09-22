@@ -21,7 +21,7 @@ class NotificationItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cardColor = isRead ? theme.colorScheme.surfaceVariant.withOpacity(0.5) : theme.colorScheme.primary;
+    final cardColor = isRead ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5) : theme.colorScheme.primary;
     final textColor = isRead ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.onPrimary;
 
     return Container(
@@ -31,7 +31,7 @@ class NotificationItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: isRead ? [] : [
           BoxShadow(
-            color: theme.colorScheme.primary.withOpacity(0.3),
+            color: theme.colorScheme.primary.withValues(alpha: 0.3),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -46,7 +46,7 @@ class NotificationItem extends StatelessWidget {
                 Text(
                   category.toUpperCase(),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: textColor.withOpacity(0.8),
+                    color: textColor.withValues(alpha: 0.8),
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
                   ),
@@ -63,7 +63,7 @@ class NotificationItem extends StatelessWidget {
                 Text(
                   subtitle,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: textColor.withOpacity(0.8),
+                    color: textColor.withValues(alpha: 0.8),
                   ),
                 ),
               ],
@@ -77,7 +77,7 @@ class NotificationItem extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: isRead ? tagColor.withOpacity(0.1) : Colors.white,
+                  color: isRead ? tagColor.withValues(alpha: 0.1) : Colors.white,
                   borderRadius: BorderRadius.circular(16),
                   border: isRead ? Border.all(color: tagColor) : null,
                 ),

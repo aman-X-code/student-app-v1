@@ -32,7 +32,8 @@ class _ExploreCardState extends State<ExploreCard>
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
         transform: Matrix4.identity()
-          ..scale(_isHovered ? 1.05 : 1.0),
+          ..scaleByDouble(
+              _isHovered ? 1.05 : 1.0, _isHovered ? 1.05 : 1.0, 1.0, 1.0),
         child: GlassmorphismCard(
           onTap: widget.onTap,
           child: Container(
@@ -53,12 +54,12 @@ class _ExploreCardState extends State<ExploreCard>
                     width: 60,
                     height: 60,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Icon(
                       widget.icon,
-                      size: 32,
+                      size: 35,
                       color: Colors.white,
                     ),
                   ),
@@ -68,7 +69,7 @@ class _ExploreCardState extends State<ExploreCard>
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
                     textAlign: TextAlign.center,
                   ),

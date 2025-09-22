@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class LiveUpdateItem extends StatefulWidget {
+class LiveUpdateItem extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
@@ -17,34 +17,23 @@ class LiveUpdateItem extends StatefulWidget {
   });
 
   @override
-  State<LiveUpdateItem> createState() => _LiveUpdateItemState();
-}
-
-class _LiveUpdateItemState extends State<LiveUpdateItem> {
-  bool _isPressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) => setState(() => _isPressed = false),
-      onTapCancel: () => setState(() => _isPressed = false),
-      onTap: widget.onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
+    final theme = Theme.of(context);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        transform: Matrix4.identity()
-          ..scale(_isPressed ? 0.98 : 1.0),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
+          color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+            color: theme.colorScheme.outline.withValues(alpha: 0.1),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
+              color: Colors.black.withValues(alpha: 0.03),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -59,12 +48,12 @@ class _LiveUpdateItemState extends State<LiveUpdateItem> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  widget.icon,
-                  color: Theme.of(context).colorScheme.primary,
+                  icon,
+                  color: theme.colorScheme.primary,
                   size: 24,
                 ),
               ),
@@ -80,18 +69,18 @@ class _LiveUpdateItemState extends State<LiveUpdateItem> {
                       children: [
                         Expanded(
                           child: Text(
-                            widget.title,
-                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            title,
+                            style: theme.textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
-                        if (widget.hasNewIndicator)
+                        if (hasNewIndicator)
                           Container(
                             width: 8,
                             height: 8,
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.secondary,
+                              color: theme.colorScheme.secondary,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -99,9 +88,9 @@ class _LiveUpdateItemState extends State<LiveUpdateItem> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      widget.subtitle,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      subtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                     ),
                   ],
@@ -111,7 +100,7 @@ class _LiveUpdateItemState extends State<LiveUpdateItem> {
               // Arrow icon
               Icon(
                 Icons.chevron_right_rounded,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
               ),
             ],
           ),

@@ -29,7 +29,7 @@ class _AccountSwitchedScreenState extends State<AccountSwitchedScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: theme.colorScheme.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -48,24 +48,20 @@ class _AccountSwitchedScreenState extends State<AccountSwitchedScreen> {
             )
                 .animate()
                 .scale(
-              delay: 200.ms,
-              duration: 500.ms,
-              curve: Curves.elasticOut,
-            )
+                  delay: 200.ms,
+                  duration: 500.ms,
+                  curve: Curves.elasticOut,
+                )
                 .then(delay: 200.ms)
                 .shimmer(duration: 800.ms),
-
             const SizedBox(height: 24),
-
             Text(
               'Switched to ${widget.studentName}',
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
-            )
-                .animate()
-                .fade(delay: 500.ms, duration: 500.ms)
-                .slideY(begin: 0.5, duration: 500.ms, curve: Curves.easeOutCubic),
+            ).animate().fade(delay: 500.ms, duration: 500.ms).slideY(
+                begin: 0.5, duration: 500.ms, curve: Curves.easeOutCubic),
           ],
         ),
       ),
