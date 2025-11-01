@@ -4,7 +4,10 @@
         android:label="STC"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:theme="@style/LaunchTheme"> <activity
+        android:theme="@style/LaunchTheme"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"> <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"

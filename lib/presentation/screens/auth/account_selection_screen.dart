@@ -129,17 +129,13 @@ class _AccountSelectionScreenState extends State<AccountSelectionScreen>
       // Start data persistence in background without blocking UI
       unawaited(_persistAccountData());
 
-      // Allow loader to complete rotations (1.6 seconds)
-      // This ensures the loader appears smooth and complete
-      await Future.delayed(const Duration(milliseconds: 1600));
+      // Shorter delay for faster transition (1 second)
+      await Future.delayed(const Duration(milliseconds: 1000));
 
-      // Stop the animation before navigation
+      // Stop the animation
       _loadingController.stop();
 
-      // Brief pause to show completion, then navigate
-      await Future.delayed(const Duration(milliseconds: 200));
-
-      // Navigate to success screen
+      // Navigate immediately for smooth transition
       if (mounted) {
         Navigator.of(context).pushReplacementNamed(AppRouter.success);
       }
@@ -170,7 +166,6 @@ class _AccountSelectionScreenState extends State<AccountSelectionScreen>
         prefs.setString(
             'selectedAccountAvatarUrl', _selectedAccount!.avatarUrl),
         prefs.setBool('isLoggedIn', true),
-        prefs.setBool('showConfetti', true),
       ]);
     } catch (e) {
       // Log error but don't block UI
@@ -373,48 +368,56 @@ class _AccountSelectionScreenState extends State<AccountSelectionScreen>
               // Fast legal text animation
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12.0),
-                child: RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: subtitleColor,
-                      height: 1.3,
-                      fontSize: 12,
+                child: Center(
+                  child: RichText(
+                    textAlign: TextAlign.center,
+                    text: TextSpan(
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: subtitleColor,
+                        height: 1.3,
+                        fontSize: 12,
+                      ),
+                      children: [
+                        const TextSpan(
+                          text: 'By continuing, you agree to the ',
+                        ),
+                        const TextSpan(
+                          text: 'DiGiSchool\n',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        TextSpan(
+                          text: 'Terms of Service',
+                          style: const TextStyle(
+                            color: AppTheme.primaryColor,
+                            decoration: TextDecoration.underline,
+                          ),
+                          recognizer: _termsRecognizer,
+                        ),
+                        const TextSpan(text: ' & '),
+                        TextSpan(
+                          text: 'Privacy Policy',
+                          style: const TextStyle(
+                            color: AppTheme.primaryColor,
+                            decoration: TextDecoration.underline,
+                          ),
+                          recognizer: _privacyRecognizer,
+                        ),
+                        const TextSpan(text: '.'),
+                      ],
                     ),
-                    children: [
-                      const TextSpan(
-                        text:
-                            'By continuing, you agree to the #school_app_project ',
-                      ),
-                      TextSpan(
-                        text: 'Terms of Service',
-                        style: const TextStyle(
-                          color: AppTheme.primaryColor,
-                          decoration: TextDecoration.underline,
-                        ),
-                        recognizer: _termsRecognizer,
-                      ),
-                      const TextSpan(text: ' & '),
-                      TextSpan(
-                        text: 'Privacy Policy',
-                        style: const TextStyle(
-                          color: AppTheme.primaryColor,
-                          decoration: TextDecoration.underline,
-                        ),
-                        recognizer: _privacyRecognizer,
-                      ),
-                    ],
                   ),
-                )
-                    .animate()
-                    .slideY(
-                      delay: 450.ms, // Reduced from 1000ms
-                      begin: 0.2, // Reduced distance
-                      duration: 400.ms, // Reduced from 600ms
-                      curve: Curves.easeOutCubic,
-                    )
-                    .fade(delay: 450.ms, duration: 300.ms),
-              ),
+                ),
+              )
+                  .animate()
+                  .slideY(
+                    delay: 450.ms, // Reduced from 1000ms
+                    begin: 0.2, // Reduced distance
+                    duration: 400.ms, // Reduced from 600ms
+                    curve: Curves.easeOutCubic,
+                  )
+                  .fade(delay: 450.ms, duration: 300.ms),
               const SizedBox(height: 16),
 
               // Optimized button with smooth transitions
@@ -434,8 +437,8 @@ class _AccountSelectionScreenState extends State<AccountSelectionScreen>
                         ? [
                             BoxShadow(
                               color:
-                                  AppTheme.primaryColor.withValues(alpha: 0.3),
-                              blurRadius: 8,
+                                  AppTheme.primaryColor.withValues(alpha: 0.15),
+                              blurRadius: 4,
                               offset: const Offset(0, 2),
                             ),
                           ]
@@ -450,14 +453,11 @@ class _AccountSelectionScreenState extends State<AccountSelectionScreen>
                       highlightColor: Colors.white.withValues(alpha: 0.05),
                       child: Center(
                         child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
+                          duration: const Duration(milliseconds: 150),
                           transitionBuilder: (child, animation) {
                             return FadeTransition(
                               opacity: animation,
-                              child: ScaleTransition(
-                                scale: animation,
-                                child: child,
-                              ),
+                              child: child,
                             );
                           },
                           child: _isLoading
@@ -502,9 +502,9 @@ class _AccountSelectionScreenState extends State<AccountSelectionScreen>
               )
                   .animate()
                   .slideY(
-                    delay: 500.ms, // Reduced from 1200ms
-                    begin: 0.2, // Reduced distance
-                    duration: 400.ms, // Reduced from 600ms
+                    delay: 500.ms,
+                    begin: 0.2,
+                    duration: 400.ms,
                     curve: Curves.easeOutCubic,
                   )
                   .fade(delay: 500.ms, duration: 300.ms),

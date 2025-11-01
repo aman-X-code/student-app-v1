@@ -63,40 +63,92 @@ class _PaymentPageState extends State<PaymentPage> {
   Future<void> _openInUpiApps() async {
     try {
       final Uri uri = Uri.parse(_upiQrData);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        // Fallback: Try to open with common UPI apps
-        const List<String> upiApps = [
-          'googlepay://',
-          'phonepe://',
-          'paytm://',
-          'amazonpay://',
+
+      // Try direct UPI launch first (works on newer Android)
+      bool launched = false;
+      try {
+        launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (e) {
+        launched = false;
+      }
+
+      // If direct launch failed, try specific UPI apps with their package names
+      if (!launched) {
+        // List of UPI apps with their package-based URIs for Android
+        final List<Map<String, String>> upiApps = [
+          {
+            'name': 'Google Pay',
+            'package': 'com.google.android.apps.nbu.paisa.user',
+            'scheme': 'tez://'
+          },
+          {
+            'name': 'PhonePe',
+            'package': 'com.phonepe.app',
+            'scheme': 'phonepe://'
+          },
+          {
+            'name': 'Paytm',
+            'package': 'net.one97.paytm',
+            'scheme': 'paytmmp://'
+          },
+          {
+            'name': 'Amazon Pay',
+            'package': 'in.amazon.mShop.android.shopping',
+            'scheme': 'amazonpay://'
+          },
+          {
+            'name': 'BHIM',
+            'package': 'in.org.npci.upiapp',
+            'scheme': 'bhim://'
+          },
         ];
 
-        bool launched = false;
-        for (String app in upiApps) {
+        for (var app in upiApps) {
           try {
-            final Uri appUri = Uri.parse('$app$uri');
-            if (await canLaunchUrl(appUri)) {
-              await launchUrl(appUri, mode: LaunchMode.externalApplication);
-              launched = true;
-              break;
+            // Try with intent URI for Android (more reliable on older devices)
+            final intentUri = Uri.parse(
+              'intent://${uri.toString().replaceFirst('upi://', '')}#Intent;scheme=upi;package=${app['package']};end',
+            );
+
+            if (await canLaunchUrl(intentUri)) {
+              launched = await launchUrl(
+                intentUri,
+                mode: LaunchMode.externalApplication,
+              );
+              if (launched) break;
             }
           } catch (e) {
+            // Try next app
             continue;
           }
         }
 
-        if (!launched && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                  'No UPI apps found. Please install Google Pay, PhonePe, or Paytm.'),
-              backgroundColor: Colors.orange,
-            ),
-          );
+        // If still not launched, try generic UPI intent
+        if (!launched) {
+          try {
+            final genericIntent = Uri.parse(
+              'intent://${uri.toString().replaceFirst('upi://', '')}#Intent;scheme=upi;action=android.intent.action.VIEW;end',
+            );
+            launched = await launchUrl(
+              genericIntent,
+              mode: LaunchMode.externalApplication,
+            );
+          } catch (e) {
+            launched = false;
+          }
         }
+      }
+
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No UPI apps found. Please install Google Pay, PhonePe, or Paytm.',
+            ),
+            backgroundColor: Colors.orange,
+            duration: Duration(seconds: 3),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -138,8 +190,7 @@ class _PaymentPageState extends State<PaymentPage> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Complete Payment'),
         centerTitle: true,
@@ -177,13 +228,21 @@ class _PaymentPageState extends State<PaymentPage> {
   Widget _buildPaymentCard(ThemeData theme, bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        color: isDark
+            ? theme.colorScheme.surface.withValues(alpha: 0.4)
+            : Colors.white.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.white.withValues(alpha: 0.2),
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -344,13 +403,21 @@ class _PaymentPageState extends State<PaymentPage> {
   Widget _buildScreenshotSection(ThemeData theme, bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        color: isDark
+            ? theme.colorScheme.surface.withValues(alpha: 0.4)
+            : Colors.white.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.white.withValues(alpha: 0.2),
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 8),
           ),
         ],
       ),

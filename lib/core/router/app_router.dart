@@ -70,12 +70,12 @@ class AppRouter {
       case success:
         return _createSuccessRoute(const SuccessScreen());
       case dashboard:
-        bool playConfetti = false;
-        if (settings.arguments is Map &&
-            (settings.arguments as Map)['playConfetti'] == true) {
-          playConfetti = true;
+        final args = settings.arguments as Map<String, dynamic>?;
+        // Use fade-only transition when coming from success screen for better performance
+        if (args?['fromSuccess'] == true) {
+          return _createFadeRoute(const DashboardScreen());
         }
-        return _createRoute(DashboardScreen(playConfettiOnStart: playConfetti));
+        return _createRoute(const DashboardScreen());
       case explore:
         return _createRoute(const ExploreScreen());
       case multimedia:
@@ -157,7 +157,7 @@ class AppRouter {
 
       case aboutDigiSchool:
         return _createRoute(const AboutDigiSchoolScreen());
-      
+
       // The appearanceSettings case is no longer needed
 
       default:
@@ -210,6 +210,19 @@ class AppRouter {
         );
       },
       transitionDuration: const Duration(milliseconds: 200),
+    );
+  }
+
+  static PageRouteBuilder _createFadeRoute(Widget page) {
+    return PageRouteBuilder(
+      pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        return FadeTransition(
+          opacity: animation,
+          child: child,
+        );
+      },
+      transitionDuration: const Duration(milliseconds: 250),
     );
   }
 }

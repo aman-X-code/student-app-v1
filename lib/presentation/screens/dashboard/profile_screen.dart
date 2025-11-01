@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:student_app/core/providers/theme_provider.dart';
 import 'package:student_app/core/router/app_router.dart';
 import 'package:student_app/presentation/widgets/appearance_bottom_sheet.dart';
@@ -19,18 +18,6 @@ class ProfileScreen extends ConsumerWidget {
     required this.students,
     required this.onSwitchAccount,
   });
-
-  Future<void> _logout(BuildContext context) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isLoggedIn', false);
-
-    if (context.mounted) {
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRouter.login,
-        (Route<dynamic> route) => false,
-      );
-    }
-  }
 
   String _themeModeToString(ThemeMode mode) {
     switch (mode) {
@@ -55,7 +42,7 @@ class ProfileScreen extends ConsumerWidget {
 
   void _handleMenuItemTap(BuildContext context, String title) {
     switch (title) {
-      case 'Personal Details':
+      case 'Account Details':
         Navigator.of(context).pushNamed(AppRouter.personalDetails);
         break;
       case 'Notification Settings':
@@ -111,81 +98,59 @@ class ProfileScreen extends ConsumerWidget {
                 StudentIdCard(
                   selectedStudent: selectedStudent,
                 ),
-                const SizedBox(height: 12),
-                ProfileMenuItem(
-                  icon: Icons.switch_account_outlined,
-                  title: 'Switch Account',
-                  subtitle: 'Change to a different student profile',
-                  onTap: () => _showManageAccountsSheet(context),
-                ),
-                const SizedBox(height: 12),
-                ProfileMenuItem(
-                  icon: Icons.person_outline_rounded,
-                  title: 'Personal Details',
-                  subtitle: 'View and edit your profile information',
-                  onTap: () => _handleMenuItemTap(context, 'Personal Details'),
-                ),
-                const SizedBox(height: 12),
-                // --- FIX: Updated Appearance menu item ---
-                ProfileMenuItem(
-                  icon: Icons.brightness_6_outlined,
-                  title: 'Appearance',
-                  subtitle: _themeModeToString(themeMode),
-                  onTap: () => _showAppearanceSheet(context),
-                ),
-                // --- END OF FIX ---
-                const SizedBox(height: 12),
-                ProfileMenuItem(
-                  icon: Icons.notifications_outlined,
-                  title: 'Notification Settings',
-                  subtitle: 'Manage how you receive alerts',
-                  onTap: () =>
-                      _handleMenuItemTap(context, 'Notification Settings'),
-                ),
-                const SizedBox(height: 12),
-                ProfileMenuItem(
-                  icon: Icons.security_outlined,
-                  title: 'Privacy & Security',
-                  subtitle: 'Control your data and privacy settings',
-                  onTap: () =>
-                      _handleMenuItemTap(context, 'Privacy & Security'),
-                ),
-                const SizedBox(height: 12),
-                ProfileMenuItem(
-                  icon: Icons.info_outline_rounded,
-                  title: 'About DigiSchool',
-                  subtitle: 'Learn more about the app and its features',
-                  onTap: () => _handleMenuItemTap(context, 'About DigiSchool'),
-                ),
-                const SizedBox(height: 24),
-                Material(
-                  color: theme.colorScheme.error.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
-                  child: InkWell(
-                    onTap: () => _logout(context),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        children: [
-                          Icon(Icons.logout, color: theme.colorScheme.error),
-                          const SizedBox(width: 16),
-                          Text(
-                            'Logout',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: theme.colorScheme.error,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const Spacer(),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color:
-                                theme.colorScheme.error.withValues(alpha: 0.7),
-                          ),
-                        ],
+                Transform.translate(
+                  offset: const Offset(0, -20), // Move tabs up to match ID card
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 12),
+                      ProfileMenuItem(
+                        icon: Icons.switch_account_outlined,
+                        title: 'Switch Account',
+                        subtitle: 'Change to a different student profile',
+                        onTap: () => _showManageAccountsSheet(context),
                       ),
-                    ),
+                      const SizedBox(height: 12),
+                      ProfileMenuItem(
+                        icon: Icons.person_outline_rounded,
+                        title: 'Account Details',
+                        subtitle: 'View and edit your profile information',
+                        onTap: () =>
+                            _handleMenuItemTap(context, 'Account Details'),
+                      ),
+                      const SizedBox(height: 12),
+                      // --- FIX: Updated Appearance menu item ---
+                      ProfileMenuItem(
+                        icon: Icons.brightness_6_outlined,
+                        title: 'Appearance',
+                        subtitle: _themeModeToString(themeMode),
+                        onTap: () => _showAppearanceSheet(context),
+                      ),
+                      // --- END OF FIX ---
+                      const SizedBox(height: 12),
+                      ProfileMenuItem(
+                        icon: Icons.notifications_outlined,
+                        title: 'Notification Settings',
+                        subtitle: 'Manage how you receive alerts',
+                        onTap: () => _handleMenuItemTap(
+                            context, 'Notification Settings'),
+                      ),
+                      const SizedBox(height: 12),
+                      ProfileMenuItem(
+                        icon: Icons.security_outlined,
+                        title: 'Privacy & Security',
+                        subtitle: 'Control your data and privacy settings',
+                        onTap: () =>
+                            _handleMenuItemTap(context, 'Privacy & Security'),
+                      ),
+                      const SizedBox(height: 12),
+                      ProfileMenuItem(
+                        icon: Icons.info_outline_rounded,
+                        title: 'About DigiSchool',
+                        subtitle: 'Learn more about the app and its features',
+                        onTap: () =>
+                            _handleMenuItemTap(context, 'About DigiSchool'),
+                      ),
+                    ],
                   ),
                 ),
               ],

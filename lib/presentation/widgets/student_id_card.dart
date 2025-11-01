@@ -88,12 +88,20 @@ class _StudentIdCardState extends State<StudentIdCard>
         data: widget.selectedStudent['id'] ?? 'student_id',
         version: QrVersions.auto,
         gapless: true,
-        color: Colors.black,
+        eyeStyle: const QrEyeStyle(
+          eyeShape: QrEyeShape.square,
+          color: Colors.black,
+        ),
+        dataModuleStyle: const QrDataModuleStyle(
+          dataModuleShape: QrDataModuleShape.square,
+          color: Colors.black,
+        ),
         errorCorrectionLevel: QrErrorCorrectLevel.H,
       );
       final imageData = await painter.toImageData(200);
       if (imageData == null) return;
-      final codec = await ui.instantiateImageCodec(imageData.buffer.asUint8List());
+      final codec =
+          await ui.instantiateImageCodec(imageData.buffer.asUint8List());
       final frame = await codec.getNextFrame();
       setState(() {
         _qrImage = frame.image;
@@ -121,31 +129,34 @@ class _StudentIdCardState extends State<StudentIdCard>
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return AnimatedBuilder(
-      animation: _entranceAnimation,
-      builder: (context, child) {
-        final yOffset = (1 - _entranceAnimation.value) * 150;
-        return Transform.translate(
-          offset: Offset(0, -yOffset),
-          child: Opacity(
-            opacity: _entranceAnimation.value,
-            child: child,
-          ),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          children: [
-            // Lanyard
-            _buildLanyard(isDark),
-
-            // ID Card with flip animation
-            GestureDetector(
-              onTap: _handleTap,
-              child: _buildIdCard(theme, isDark),
+    return Transform.translate(
+      offset: const Offset(0, -20), // Move the entire card up by 20 pixels
+      child: AnimatedBuilder(
+        animation: _entranceAnimation,
+        builder: (context, child) {
+          final yOffset = (1 - _entranceAnimation.value) * 150;
+          return Transform.translate(
+            offset: Offset(0, -yOffset),
+            child: Opacity(
+              opacity: _entranceAnimation.value.clamp(0.0, 1.0),
+              child: child,
             ),
-          ],
+          );
+        },
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 0), // Remove top margin
+          child: Column(
+            children: [
+              // Lanyard
+              _buildLanyard(isDark),
+
+              // ID Card with flip animation
+              GestureDetector(
+                onTap: _handleTap,
+                child: _buildIdCard(theme, isDark),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -162,7 +173,8 @@ class _StudentIdCardState extends State<StudentIdCard>
     return AnimatedBuilder(
       animation: _flipAnimation,
       builder: (context, child) {
-        final angle = _flipAnimation.value * 3.14159; // value from 0 to 1 -> angle from 0 to pi
+        final angle = _flipAnimation.value *
+            3.14159; // value from 0 to 1 -> angle from 0 to pi
         final isFront = _flipAnimation.value < 0.5;
 
         return Transform(
@@ -191,35 +203,31 @@ class _StudentIdCardState extends State<StudentIdCard>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Colors.white,
-            Colors.grey.shade50,
-            Colors.blue.shade50,
-          ],
-          stops: const [0.0, 0.7, 1.0],
+          colors: isDark
+              ? [
+                  const Color(0xFF0F172A), // Slate 900
+                  const Color(0xFF1E293B), // Slate 800
+                  const Color(0xFF0C1E3A), // Deep blue-slate
+                ]
+              : [
+                  Colors.white,
+                  Colors.grey.shade50,
+                  Colors.blue.shade50,
+                ],
+          stops: const [0.0, 0.5, 1.0],
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Colors.white.withOpacity(0.8),
-          width: 1,
+          color: isDark
+              ? const Color(0xFF3B82F6).withValues(alpha: 0.3)
+              : Colors.white.withValues(alpha: 0.8),
+          width: isDark ? 1.5 : 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-            spreadRadius: 0,
-          ),
-          BoxShadow(
-            color: Colors.blue.withOpacity(0.06),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-            spreadRadius: 0,
-          ),
-          BoxShadow(
-            color: Colors.white.withOpacity(0.8),
-            blurRadius: 1,
-            offset: const Offset(0, -1),
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
+            blurRadius: isDark ? 8 : 12,
+            offset: const Offset(0, 2),
             spreadRadius: 0,
           ),
         ],
@@ -235,10 +243,10 @@ class _StudentIdCardState extends State<StudentIdCard>
                   borderRadius: BorderRadius.circular(20),
                   gradient: LinearGradient(
                     colors: [
-                      Colors.blue.withOpacity(0.2),
+                      Colors.blue.withValues(alpha: 0.2),
                       Colors.transparent,
                       Colors.transparent,
-                      Colors.blue.withOpacity(0.2),
+                      Colors.blue.withValues(alpha: 0.2),
                     ],
                     stops: const [0.0, 0.2, 0.8, 1.0],
                     begin: Alignment.topLeft,
@@ -251,7 +259,7 @@ class _StudentIdCardState extends State<StudentIdCard>
             // Background pattern
             Positioned.fill(
               child: CustomPaint(
-                painter: IdCardPatternPainter(),
+                painter: IdCardPatternPainter(isDark: isDark),
               ),
             ),
 
@@ -312,8 +320,11 @@ class _StudentIdCardState extends State<StudentIdCard>
                               'Student ID Card',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Colors.grey.shade600,
+                                color: isDark
+                                    ? const Color(0xFF94A3B8) // Slate 400
+                                    : Colors.grey.shade600,
                                 fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
                               ),
                             ),
                           ],
@@ -333,18 +344,29 @@ class _StudentIdCardState extends State<StudentIdCard>
                         width: 70,
                         height: 70,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color:
+                              isDark ? const Color(0xFF1E293B) : Colors.white,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: const Color(0xFF3B82F6),
+                            color: isDark
+                                ? const Color(0xFF60A5FA)
+                                : const Color(0xFF3B82F6),
                             width: 3,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
+                              color: Colors.black
+                                  .withValues(alpha: isDark ? 0.4 : 0.1),
                               blurRadius: 8,
                               offset: const Offset(0, 4),
                             ),
+                            if (isDark)
+                              BoxShadow(
+                                color: const Color(0xFF3B82F6)
+                                    .withValues(alpha: 0.3),
+                                blurRadius: 12,
+                                offset: const Offset(0, 0),
+                              ),
                           ],
                         ),
                         child: ClipOval(
@@ -364,29 +386,17 @@ class _StudentIdCardState extends State<StudentIdCard>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             // Student name
-                            Stack(
-                              children: [
-                                // Shadow text
-                                Text(
-                                  widget.selectedStudent['name']!,
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.grey.shade300,
-                                    height: 1.1,
-                                  ),
-                                ),
-                                // Main text
-                                Text(
-                                  widget.selectedStudent['name']!,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF1F2937),
-                                    height: 1.1,
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              widget.selectedStudent['name']!,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? const Color(0xFFF1F5F9) // Slate 100
+                                    : const Color(0xFF1F2937),
+                                height: 1.1,
+                                letterSpacing: 0.2,
+                              ),
                             ),
 
                             const SizedBox(height: 4),
@@ -408,7 +418,7 @@ class _StudentIdCardState extends State<StudentIdCard>
                                 boxShadow: [
                                   BoxShadow(
                                     color: const Color(0xFF3B82F6)
-                                        .withOpacity(0.3),
+                                        .withValues(alpha: 0.3),
                                     blurRadius: 8,
                                     offset: const Offset(0, 2),
                                   ),
@@ -433,17 +443,22 @@ class _StudentIdCardState extends State<StudentIdCard>
                                   'ID: ',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey.shade600,
+                                    color: isDark
+                                        ? const Color(0xFF94A3B8) // Slate 400
+                                        : Colors.grey.shade600,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
                                 Text(
                                   widget.selectedStudent['id'] ?? 'STU001',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFF3B82F6),
+                                    color: isDark
+                                        ? const Color(0xFF60A5FA) // Blue 400
+                                        : const Color(0xFF3B82F6),
                                     fontWeight: FontWeight.bold,
                                     fontFamily: 'monospace',
+                                    letterSpacing: 0.5,
                                   ),
                                 ),
                               ],
@@ -469,8 +484,11 @@ class _StudentIdCardState extends State<StudentIdCard>
                             'Powered by',
                             style: TextStyle(
                               fontSize: 10,
-                              color: Colors.grey.shade600,
+                              color: isDark
+                                  ? const Color(0xFF94A3B8) // Slate 400
+                                  : Colors.grey.shade600,
                               fontWeight: FontWeight.bold,
+                              letterSpacing: 0.3,
                             ),
                           ),
                           const SizedBox(height: 1),
@@ -511,42 +529,69 @@ class _StudentIdCardState extends State<StudentIdCard>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? [const Color(0xFF2C3E50), const Color(0xFF1B2631)]
-              : [Colors.white, Colors.grey.shade100],
+              ? [
+                  const Color(0xFF0F172A), // Slate 900
+                  const Color(0xFF1E293B), // Slate 800
+                  const Color(0xFF0C1E3A), // Deep blue-slate
+                ]
+              : [
+                  Colors.white,
+                  Colors.grey.shade50,
+                  Colors.blue.shade50,
+                ],
+          stops: const [0.0, 0.5, 1.0],
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.grey.shade800 : Colors.grey.shade200,
-          width: 1,
+          color: isDark
+              ? const Color(0xFF3B82F6).withValues(alpha: 0.3)
+              : Colors.white.withValues(alpha: 0.8),
+          width: isDark ? 1.5 : 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
+            blurRadius: isDark ? 8 : 12,
+            offset: const Offset(0, 2),
+            spreadRadius: 0,
           ),
         ],
       ),
-      child: Center(
-        child: AnimatedBuilder(
-          animation: _qrCodeAnimation,
-          builder: (context, child) {
-            if (_qrImage == null) {
-              return const CircularProgressIndicator();
-            }
-            return ClipRect(
-              child: Align(
-                alignment: Alignment.center,
-                heightFactor: _qrCodeAnimation.value,
-                widthFactor: _qrCodeAnimation.value,
-                child: RawImage(
-                  image: _qrImage,
-                  width: 150,
-                  height: 150,
-                ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          children: [
+            // Background pattern
+            Positioned.fill(
+              child: CustomPaint(
+                painter: IdCardPatternPainter(isDark: isDark),
               ),
-            );
-          },
+            ),
+
+            // QR Code content
+            Center(
+              child: AnimatedBuilder(
+                animation: _qrCodeAnimation,
+                builder: (context, child) {
+                  if (_qrImage == null) {
+                    return const CircularProgressIndicator();
+                  }
+                  return ClipRect(
+                    child: Align(
+                      alignment: Alignment.center,
+                      heightFactor: _qrCodeAnimation.value,
+                      widthFactor: _qrCodeAnimation.value,
+                      child: RawImage(
+                        image: _qrImage,
+                        width: 150,
+                        height: 150,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -623,78 +668,34 @@ class LanyardPainter extends CustomPainter {
 
 // Custom painter for ID card background pattern
 class IdCardPatternPainter extends CustomPainter {
+  final bool isDark;
+
+  IdCardPatternPainter({required this.isDark});
+
   @override
   void paint(Canvas canvas, Size size) {
-    // Create a sophisticated pattern with multiple layers
+    // Create a subtle pattern without visible layers
 
-    // Layer 1: Subtle grid pattern
+    // Subtle grid pattern
     final gridPaint = Paint()
-      ..color = Colors.blue.withOpacity(0.02)
+      ..color = Colors.blue.withValues(alpha: isDark ? 0.04 : 0.02)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.3;
 
-    for (double x = 0; x < size.width; x += 25) {
+    for (double x = 0; x < size.width; x += 30) {
       canvas.drawLine(
         Offset(x, 0),
         Offset(x, size.height),
         gridPaint,
       );
     }
-    for (double y = 0; y < size.height; y += 25) {
+    for (double y = 0; y < size.height; y += 30) {
       canvas.drawLine(
         Offset(0, y),
         Offset(size.width, y),
         gridPaint,
       );
     }
-
-    // Layer 2: Decorative circles
-    final circlePaint = Paint()
-      ..color = Colors.blue.withOpacity(0.04)
-      ..style = PaintingStyle.fill;
-
-    final positions = [
-      Offset(size.width * 0.1, size.height * 0.2),
-      Offset(size.width * 0.8, size.height * 0.3),
-      Offset(size.width * 0.2, size.height * 0.7),
-      Offset(size.width * 0.9, size.height * 0.8),
-    ];
-
-    for (final position in positions) {
-      canvas.drawCircle(position, 8, circlePaint);
-      canvas.drawCircle(
-          position, 4, Paint()..color = Colors.white.withOpacity(0.3));
-    }
-
-    // Layer 3: Subtle diagonal lines
-    final diagonalPaint = Paint()
-      ..color = Colors.blue.withOpacity(0.015)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.5;
-
-    for (double i = -size.height; i < size.width + size.height; i += 40) {
-      canvas.drawLine(
-        Offset(i, 0),
-        Offset(i + size.height, size.height),
-        diagonalPaint,
-      );
-    }
-
-    // Layer 4: Corner decorations
-    final cornerPaint = Paint()
-      ..color = Colors.blue.withOpacity(0.06)
-      ..style = PaintingStyle.fill;
-
-    // Top-left corner decoration
-    canvas.drawCircle(const Offset(20, 20), 12, cornerPaint);
-    canvas.drawCircle(const Offset(20, 20), 6,
-        Paint()..color = Colors.white.withOpacity(0.4));
-
-    // Bottom-right corner decoration
-    canvas.drawCircle(
-        Offset(size.width - 20, size.height - 20), 10, cornerPaint);
-    canvas.drawCircle(Offset(size.width - 20, size.height - 20), 5,
-        Paint()..color = Colors.white.withOpacity(0.4));
   }
 
   @override

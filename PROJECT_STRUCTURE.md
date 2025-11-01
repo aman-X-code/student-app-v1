@@ -5,6 +5,22 @@ This document provides a detailed explanation of the Student App's architecture,
 ## 📋 Recent Updates & Features
 
 ### ✅ Completed Features
+
+- **Animated Navigation Bar**: Premium animated bottom navigation with elastic bounce effects and smooth transitions
+  - Scale animations on icon tap (1.2x with elastic curve)
+  - Fade transitions between selected/unselected states
+  - Blue indicator background for selected items
+  - Ready for Lottie animation upgrade (commented integration points)
+  - Optimized for older devices with performance-first approach
+- **Success Screen Animation Optimization**: Full Lottie animation playback with smooth navigation
+  - Complete animation playback without premature cutoff
+  - Optimized render cache for better performance on older devices
+  - Fade-only transition to dashboard (no slide lag)
+  - Proper timing with 400ms post-animation delay
+- **Account Selection Performance**: Optimized loading and navigation flow
+  - Reduced loading duration from 1.6s to 1s
+  - Simplified button animations for smoother transitions
+  - Immediate navigation without unnecessary delays
 - **WhatsApp-Style Chat Features**: Complete implementation of modern chat functionality with date separators, message selection, and copy functionality
 - **Date Separators in Chat**: Added "Today", "Yesterday", and specific date separators in multimedia chat screens with custom styling
 - **Message Selection System**: Long-press to select messages with visual feedback and multi-selection support (up to 2 messages for copy)
@@ -35,6 +51,23 @@ This document provides a detailed explanation of the Student App's architecture,
 - **App Startup Crash Fix**: Resolved dependOnInheritedWidgetOfExactType error by removing early MediaQuery/Theme access
 
 ### 🔧 Latest Implementations
+
+- **Premium Animated Navigation Bar**: Custom animated bottom navigation with elastic bounce effects
+  - New widget: `AnimatedNavBarItem` with scale animations and smooth transitions
+  - Blue indicator background for selected items
+  - Optimized for older devices with efficient animation controllers
+  - Ready for Lottie animation upgrade with commented integration points
+  - Complete guide: `ANIMATED_NAV_BAR_GUIDE.md`
+- **Success Screen Animation Optimization**: Full Lottie animation playback with smooth navigation
+  - Optimized render cache (`RenderCache.drawingCommands`) for better performance
+  - Changed filter quality to medium for balance between quality and performance
+  - Added `LottieOptions(enableMergePaths: false)` to reduce processing overhead
+  - Fade-only transition to dashboard (removed laggy slide animation)
+  - 400ms post-animation delay for smooth visual transition
+- **Account Selection Performance Improvements**: Faster, smoother user experience
+  - Reduced loading duration from 1.6s to 1s
+  - Simplified button AnimatedSwitcher (removed ScaleTransition, kept FadeTransition)
+  - Immediate navigation without unnecessary delays
 - **WhatsApp-Style Chat System**: Complete overhaul of multimedia chat functionality with modern UX patterns
 - **Date Separator Widget**: New `ChatDateSeparator` widget with custom styling (0xFF13181C background, 0xFF91969A text)
 - **Message Selection Enhancement**: Custom long-press duration (300ms) for faster, more responsive message selection
@@ -98,16 +131,19 @@ The Student App follows a **layered architecture** with clear separation of conc
 The app implements an **optimized navigation system** designed for both current performance and future scalability:
 
 #### Current Implementation
+
 - **Immediate Navigation**: Uses `MaterialPageRoute` for fast, direct screen transitions
 - **No Loading Delays**: Eliminates skeleton loading delays for instant user feedback
 - **Consistent UX**: All screens follow the same navigation pattern (like Multimedia card)
 
 #### Future-Ready Design
+
 - **Skeleton Components Preserved**: All skeleton loaders (`skeletons.dart`) are intact and ready for backend integration
 - **GifGateRoute Available**: Custom route system with skeleton loading capability preserved in `animated_routes.dart`
 - **Easy Backend Integration**: Can seamlessly re-enable skeleton loaders when connecting to real APIs
 
 #### Navigation Flow
+
 ```
 User Tap → MaterialPageRoute → Immediate Screen Display
                     ↓
@@ -115,8 +151,6 @@ User Tap → MaterialPageRoute → Immediate Screen Display
                     ↓
 User Tap → GifGateRoute → Skeleton Loading → Screen Display
 ```
-
-
 
 ### Comprehensive Project Structure Tree
 
@@ -144,7 +178,10 @@ newstd3/
 │
 ├── 📁 assets/                           # Application assets
 │   ├── animations/
-│   │   └── success_animation.json
+│   │   ├── success_animation.zip       # Success screen Lottie animation
+│   │   ├── nav_home.json              # (Future) Home navigation icon animation
+│   │   ├── nav_explore.json           # (Future) Explore navigation icon animation
+│   │   └── nav_profile.json           # (Future) Profile navigation icon animation
 │   ├── icons/                          # Feature and subject icons
 │   │   ├── academics.png
 │   │   ├── biology.png
@@ -312,6 +349,7 @@ newstd3/
 │           ├── account_card.dart
 │           ├── account_switcher_widget.dart
 │           ├── animated_button.dart
+│           ├── animated_nav_bar_item.dart  # NEW: Premium animated navigation bar item
 │           ├── announcement_card.dart
 │           ├── appearance_bottom_sheet.dart
 │           ├── chat_date_separator.dart
@@ -435,10 +473,12 @@ newstd3/
 #### Core Directories
 
 - **`lib/`** - Main application source code
+
   - **`core/`** - Core business logic, models, providers, services, and utilities
   - **`presentation/`** - UI layer with screens, widgets, and presentation logic
 
 - **`test/`** - Comprehensive test suite
+
   - **`integration/`** - End-to-end integration tests
   - **`models/`** - Data model tests
   - **`navigation/`** - Navigation flow tests
@@ -472,6 +512,7 @@ newstd3/
 ## 📊 Development Status & Metrics
 
 ### Feature Completion Status
+
 - ✅ **Profile Management**: 100% complete with full CRUD operations
 - ✅ **Login System**: Redesigned with Material 3 and theme awareness
 - ✅ **120Hz Optimization**: Implemented with comprehensive testing
@@ -484,6 +525,7 @@ newstd3/
 - ✅ **Navigation Optimization**: Immediate navigation without loading delays
 
 ### Code Quality Metrics
+
 - **Test Coverage**: Extensive unit, widget, integration, and performance tests
 - **Performance**: 120Hz refresh rate support with optimized scrolling
 - **Accessibility**: Material 3 compliance with proper contrast ratios
@@ -491,6 +533,7 @@ newstd3/
 - **Documentation**: Comprehensive inline documentation and architectural guides
 
 ### Next Development Areas
+
 - **Backend Integration**: Re-enable skeleton loaders when connecting to real APIs
 - **API integration for real authentication and data synchronization**
 - **Enhanced multimedia features with file sharing capabilities**
@@ -515,30 +558,35 @@ newstd3/
 The app now includes extensive test coverage across all layers:
 
 #### Unit Tests
+
 - **Model Tests**: Comprehensive validation of all data models
 - **Provider Tests**: State management and business logic testing
 - **Utility Tests**: Helper functions and performance utilities
 - **Validation Tests**: Form validation and data integrity
 
 #### Widget Tests
+
 - **Screen Tests**: Complete UI testing for all major screens
 - **Component Tests**: Individual widget behavior and rendering
 - **Profile Tests**: Specialized testing for profile functionality
 - **Error Handling**: Loading states and error scenarios
 
 #### Integration Tests
+
 - **Navigation Flow**: End-to-end user journey testing
 - **Authentication Flow**: Complete login and account switching
 - **Performance Integration**: 120Hz refresh rate validation
 - **Profile Integration**: Complete profile management workflows
 
 #### Performance Tests
+
 - **Refresh Rate Validation**: 120Hz display optimization testing
 - **Scroll Performance**: Multimedia and chat scrolling optimization
 - **Memory Management**: Profile data loading and caching
 - **Animation Performance**: Smooth transition validation
 
 #### Specialized Test Categories
+
 - **Permission Tests**: Notification and system permission handling
 - **Form Validation**: Input validation and error messaging
 - **Theme Tests**: Light/dark mode switching and consistency
@@ -590,6 +638,7 @@ class StudentApp extends ConsumerWidget
    - Logged in with account → `/dashboard`
 
 **UI**:
+
 - Centered circular logo container with adaptive background (light matches scaffold, dark uses white for visual parity with native splash)
 
 ## 📢 Enhanced Announcement System
@@ -599,25 +648,28 @@ class StudentApp extends ConsumerWidget
 The announcement/notice system has been enhanced with custom generated icons and improved visual design:
 
 #### Key Features:
+
 - **Custom Category Icons**: Replaced generic campaign icons with custom generated icons
   - `academics.png` - Academic announcements and educational content
-  - `sports.png` - Sports events, competitions, and physical activities  
+  - `sports.png` - Sports events, competitions, and physical activities
   - `general.png` - General notices, administrative updates, and miscellaneous content
 - **Enhanced Visual Design**: Larger icons (48x48 container with 4px padding) for better visibility
 - **Clean Category Styling**: Underline-based category indicators matching existing card design patterns
 - **Bright Color System**: Vibrant colors for better category identification
   - Academic: Indigo (#4F46E5)
-  - Sports: Emerald Green (#10B981) 
+  - Sports: Emerald Green (#10B981)
   - General: Purple (#8B5CF6)
   - Default: Blue (#3B82F6)
 
 #### Technical Implementation:
+
 - **Model Enhancement**: Added `iconAsset` field to `Announcement` model for custom icon mapping
 - **Provider Integration**: Updated `DashboardProvider` with category-to-icon mapping logic
 - **Widget Optimization**: Enhanced `AnnouncementCard` with improved layout and styling
 - **Performance Optimized**: Efficient icon loading and caching for smooth scrolling
 
 #### Visual Design:
+
 - **Consistent Styling**: Matches existing card design patterns across the app
 - **Improved Hierarchy**: Better visual separation between content and categories
 - **Enhanced Readability**: Bright colors ensure category visibility in both light and dark themes
@@ -630,6 +682,7 @@ The announcement/notice system has been enhanced with custom generated icons and
 The login screen has been completely redesigned with Material 3 principles and theme-aware styling:
 
 #### Key Features:
+
 - **Theme-Aware Design**: Automatic adaptation between light and dark modes
 - **Modern Material 3 Styling**: Clean, contemporary interface design
 - **Smooth Animations**: Enhanced user experience with fluid transitions
@@ -637,14 +690,16 @@ The login screen has been completely redesigned with Material 3 principles and t
 - **Responsive Layout**: Adapts to different screen sizes and orientations
 
 #### Theme Implementation:
+
 - **Light Mode**: Cream/beige background with green accent colors
 - **Dark Mode**: Dark gradient background with bright green highlights
-- **Color Scheme**: 
+- **Color Scheme**:
   - Light: `#C7D53F` and `#97C344` for text elements
   - Dark: `#D6EB0C` and `#90D40D` for enhanced visibility
 - **Typography**: Consistent with app-wide Quicksand font family
 
 #### Technical Implementation:
+
 - Advanced animation controllers for smooth transitions
 - Theme-aware color management with automatic contrast adjustment
 - Optimized state management with minimal rebuilds
@@ -836,18 +891,21 @@ class AppTheme {
 The app includes comprehensive performance optimizations:
 
 #### Display Optimization
+
 - **120Hz Refresh Rate Support**: Automatic detection and configuration
 - **High-Performance Scroll Physics**: Optimized scrolling with `BouncingScrollPhysics`
 - **Edge-to-Edge System UI**: Modern full-screen experience
 - **Optimized Image Caching**: Strategic pre-caching for dashboard icons
 
 #### Memory Management
+
 - **Optimized SharedPreferences**: Batched operations and caching (`optimized_preferences.dart`)
 - **Performance Monitoring**: Real-time performance tracking (`performance_monitor.dart`)
 - **Profile Performance Monitoring**: Specialized profile screen optimization (`profile_performance_monitor.dart`)
 - **Strategic RepaintBoundary**: Reduced unnecessary widget rebuilds
 
 #### Animation Optimization
+
 - **Smooth Theme Transitions**: Optimized theme switching with minimal rebuilds
 - **Efficient Animation Controllers**: Proper lifecycle management and disposal
 - **Loading State Optimization**: Skeleton screens and progressive loading
@@ -1135,6 +1193,7 @@ The app now includes a comprehensive profile management system with full CRUD op
 #### Profile Screens (`lib/presentation/screens/profile/`)
 
 **1. Personal Details Screen** (`personal_details_screen.dart`)
+
 - **Purpose**: Student information management and editing
 - **Features**:
   - View and edit personal information (name, class, roll number)
@@ -1145,6 +1204,7 @@ The app now includes a comprehensive profile management system with full CRUD op
   - Loading states and error handling
 
 **2. Notification Settings Screen** (`notification_settings_screen.dart`)
+
 - **Purpose**: Notification preferences management
 - **Features**:
   - Toggle notifications for different categories (homework, fees, announcements)
@@ -1156,6 +1216,7 @@ The app now includes a comprehensive profile management system with full CRUD op
   - **Academic Alerts**: Updated notification setting from "Result Alerts" to "Academic Alerts" for consistency
 
 **3. Privacy & Security Screen** (`privacy_security_screen.dart`)
+
 - **Purpose**: Privacy controls and security settings
 - **Features**:
   - Data privacy preferences
@@ -1165,6 +1226,7 @@ The app now includes a comprehensive profile management system with full CRUD op
   - Privacy policy and terms access
 
 **4. About DigiSchool Screen** (`about_digischool_screen.dart`)
+
 - **Purpose**: App information and support
 - **Features**:
   - App version and build information
@@ -1174,6 +1236,7 @@ The app now includes a comprehensive profile management system with full CRUD op
   - Support contact information
 
 **5. User Account Screen** (`user_account_screen.dart`)
+
 - **Purpose**: Main account management hub
 - **Features**:
   - Account overview and quick actions
@@ -1185,6 +1248,7 @@ The app now includes a comprehensive profile management system with full CRUD op
 #### Profile Providers (`lib/core/providers/`)
 
 **Enhanced Profile State Management**:
+
 - `profile_provider.dart`: Core profile data management
 - `notification_settings_provider.dart`: Notification preferences with persistence
 - `privacy_settings_provider.dart`: Privacy and security settings management
@@ -1193,6 +1257,7 @@ The app now includes a comprehensive profile management system with full CRUD op
 #### Profile Models (`lib/core/models/`)
 
 **Comprehensive Data Structures**:
+
 - `profile_models.dart`: Complete profile data models with validation
 - `profile_models_example.dart`: Example implementations and templates
 
@@ -1200,6 +1265,7 @@ The app now includes a comprehensive profile management system with full CRUD op
 
 **Purpose**: Display student personal information in read-only format
 **Features**:
+
 - **Read-Only Design**: Clean interface showing information managed by school
 - **Typography Improvements**: Enhanced font sizes (18px titles, 16px values, 14px notice text)
 - **Color Contrast**: Improved contrast ratios for better accessibility
@@ -1209,19 +1275,22 @@ The app now includes a comprehensive profile management system with full CRUD op
 #### Profile Widgets (`lib/presentation/widgets/profile/`)
 
 **Specialized Profile Components**:
+
 - `profile_loading_widgets.dart`: Loading states and skeleton screens
 - `profile_error_widgets.dart`: Error handling and retry mechanisms
 
 #### New Shared Widgets (`lib/presentation/widgets/`)
 
 **Enhanced UI Components**:
+
 - `appearance_bottom_sheet.dart`: Theme selection bottom sheet with smooth transitions
   - Light/dark mode toggle
   - System theme option
   - Immediate theme switching
   - Material 3 design compliancecreen
-/homework-subjects → HomeworkSubjectsScreen
-```
+    /homework-subjects → HomeworkSubjectsScreen
+
+````
 
 ## 🎭 Presentation Layer - User Interface
 
@@ -1262,9 +1331,9 @@ The app now includes a comprehensive profile management system with full CRUD op
   - Gender-based avatar selection (male.png/female.png)
   - Proper asset loading with error handling
   - Consistent avatar sizing and positioning
-- **Student Account Listing**: 
+- **Student Account Listing**:
   - Pratibha (Class X B) → female.png avatar
-  - Aman Khanna (Class X B) → male.png avatar  
+  - Aman Khanna (Class X B) → male.png avatar
   - Aryan Khanna (Class VI B) → male.png avatar
 - **Performance Optimizations**:
   - Const constructors for better widget rebuild performance
@@ -1297,26 +1366,48 @@ The app now includes a comprehensive profile management system with full CRUD op
 
 #### 1. Dashboard Screen: `lib/presentation/screens/dashboard/dashboard_screen.dart`
 
-**Purpose**: Main application shell with tab navigation
+**Purpose**: Main application shell with tab navigation and premium animated navigation bar
 **Features**:
 
-- PageView with Home, Explore, Profile tabs
-- Bottom navigation bar
+- **Animated Navigation Bar**: Custom animated bottom navigation with premium feel
+  - Elastic bounce animation on icon tap (scale to 1.2x)
+  - Smooth fade transitions between states
+  - Blue indicator background for selected items (Colors.blue with 15% opacity)
+  - Optimized for performance on older devices
+  - Ready for Lottie animation upgrade (commented integration points)
+- **Navigation Structure**:
+  - Home tab: Dashboard with announcements and live updates
+  - Explore tab: Feature discovery and navigation
+  - Profile tab: User settings and account management
+- PageView with smooth page transitions
 - Account switching functionality
 - Student data management
- - Consistent placeholder avatars across Home/Profile/User Account when no image is provided
+- Consistent placeholder avatars across Home/Profile/User Account when no image is provided
+
+**Animation Details**:
+- **Icon Scale**: 1.0 → 1.2 with `Curves.elasticOut` for bouncy feel
+- **Transition Duration**: 300ms for smooth, responsive animations
+- **Indicator Animation**: 200ms fade with `Curves.easeInOut`
+- **Icon Size**: 26px (optimized for 65px navigation bar height)
+- **Label Size**: 11px with bold weight when selected
+
+**Future Lottie Integration**:
+To upgrade to Lottie animations, simply:
+1. Add JSON files to `assets/animations/` (nav_home.json, nav_explore.json, nav_profile.json)
+2. Uncomment the `lottieAsset` parameters in dashboard_screen.dart
+3. Animations will automatically replace icon transitions
 
 #### 2. Home Screen: `lib/presentation/screens/dashboard/home_screen.dart`
 
 **Purpose**: Dashboard home tab with live updates and optimized interface
 **Features**:
 - **Scroll Physics**: Implemented `ClampingScrollPhysics` to prevent infinite scrolling
-- **Profile Image Integration**: 
+- **Profile Image Integration**:
   - Real user avatars using AvatarUtils system
   - Gender-based avatar selection (male.png/female.png)
   - Proper fallback handling with placeholder avatars
 - **Account Switching**: Enhanced account management with profile image support
-- **Interface Cleanup**: 
+- **Interface Cleanup**:
   - Removed debug "Direct Asset Test" section
   - Clean, professional appearance
   - Production-ready interface
@@ -1372,7 +1463,7 @@ Column(
     ),
   ],
 )
-```
+````
 
 **🔧 Key Customization Areas**:
 
@@ -1390,7 +1481,7 @@ Column(
 - Student greeting with time-based messages
 - Account management sheet integration
 - Feature navigation tiles
- - Placeholder avatar displayed when no profile image is available
+- Placeholder avatar displayed when no profile image is available
 
 **Key Components**:
 
@@ -1481,6 +1572,7 @@ Column(
 - **Success Feedback**: User notifications for payment submissions
 
 **Payment Status Flow**:
+
 - **Unpaid** (Red): User can initiate payment
 - **Pending** (Amber): Payment proof submitted, awaiting school verification
 - **Paid** (Green): Payment verified and approved by school
@@ -1498,6 +1590,7 @@ Column(
 - **Status Integration**: Automatic status update to "Pending" after submission
 
 **Technical Features**:
+
 - QR code generation using `qr_flutter`
 - UPI deep linking with `url_launcher`
 - Image picker integration for payment proof
@@ -1516,6 +1609,7 @@ Column(
 - **Theme Integration**: Dark/light theme support with proper styling
 
 **Status-Specific Features**:
+
 - **Pending Payments**: Hourglass icon, "Payment Submitted" message
 - **Paid Payments**: Checkmark icon, "Payment Successful" message
 - **Dynamic Content**: Status-appropriate text and styling
@@ -1652,7 +1746,7 @@ Column(
 - Account settings
 - Privacy controls
 - Data management
- - Placeholder avatar when no profile image is available
+- Placeholder avatar when no profile image is available
 
 ## 🧩 UI Components and Widgets
 
@@ -2870,11 +2964,13 @@ build_runner: ^2.4.7
 The app now uses `ClampingScrollPhysics` across **ALL** scrollable widgets to prevent infinite scrolling issues and provide consistent user experience:
 
 **Files Updated:**
+
 - `lib/main.dart`: Global scroll behavior configuration with `HighPerformanceScrollBehavior`
 - `lib/core/utils/performance_utils.dart`: Optimized scroll physics constant
 - **All screen files**: Individual scroll physics implementation across the entire application
 
 **Key Changes:**
+
 - **Comprehensive Implementation**: Replaced `BouncingScrollPhysics` with `ClampingScrollPhysics` in every scrollable widget
 - **Global Standardization**: Added `physics: const ClampingScrollPhysics()` to all `ListView`, `SingleChildScrollView`, `GridView`, and other scrollable components
 - **Updated Scroll Behavior**: Modified `HighPerformanceScrollBehavior` in main.dart for consistent behavior
@@ -2882,8 +2978,9 @@ The app now uses `ClampingScrollPhysics` across **ALL** scrollable widgets to pr
 - **Performance Improvement**: Eliminated infinite scrolling issues that could cause performance degradation
 
 **Screens with Updated Scroll Physics:**
+
 - Home Screen (`home_screen.dart`)
-- Explore Screen (`explore_screen.dart`) 
+- Explore Screen (`explore_screen.dart`)
 - Profile Screen (`profile_screen.dart`)
 - Multimedia Screen (`multimedia_screen.dart`)
 - Chat Detail Screen (`chat_detail_screen.dart`)
@@ -2901,6 +2998,7 @@ The app now includes a comprehensive avatar system with gender-based image selec
 
 **Purpose**: Provide real user profile images with intelligent fallback handling
 **Features**:
+
 - **Gender-Based Avatars**: Automatic avatar selection based on student names
 - **Asset Management**: Proper image loading from `assets/images/` directory
 - **Error Handling**: Graceful fallbacks when images fail to load
@@ -2909,7 +3007,8 @@ The app now includes a comprehensive avatar system with gender-based image selec
 #### AvatarUtils Class: `lib/core/utils/avatar_utils.dart`
 
 **Core Functionality**:
-- **Student Gender Mapping**: 
+
+- **Student Gender Mapping**:
   - Pratibha → female.png
   - Aman Khanna → male.png
   - Aryan Khanna → male.png
@@ -2920,6 +3019,7 @@ The app now includes a comprehensive avatar system with gender-based image selec
 - **Fallback System**: Professional placeholder avatars when images fail
 
 **Technical Implementation**:
+
 ```dart
 // Gender-based avatar selection
 static String getStudentGender(String studentName) {
@@ -2954,38 +3054,45 @@ static Widget buildGenderAvatarWithImageAsset({
 #### Screens with Avatar Integration
 
 **1. Account Selection Screen (`account_selection_screen.dart`)**
+
 - ✅ **Real Avatar Images**: Gender-based profile pictures instead of placeholders
 - ✅ **Performance Optimized**: Const constructors and efficient state management
 - ✅ **Smooth Animations**: Optimized entrance animations (100-500ms delays)
 - ✅ **Theme Integration**: Dark/light mode aware colors and styling
 
 **2. Home Screen (`home_screen.dart`)**
+
 - ✅ **User Header Avatar**: Real profile image in header using AvatarUtils
 - ✅ **Interface Cleanup**: Removed debug "Direct Asset Test" section
 - ✅ **Professional Appearance**: Clean, production-ready interface
 - ✅ **Account Switching**: Enhanced with proper avatar support
 
 **3. Profile Screen (`profile_screen.dart`)**
+
 - ✅ **Main Profile Avatar**: Real user image with fallback handling
 - ✅ **Account Management**: Profile image support in switching dialogs
 - ✅ **Settings Navigation**: Avatar context throughout profile features
 
 **4. User Account Screen (`user_account_screen.dart`)**
+
 - ✅ **Profile Management**: Avatar editing and selection interface
 - ✅ **Fallback Display**: Consistent placeholder when no image available
 
 **5. Account Switching Interfaces**
+
 - ✅ **Bottom Sheet Management**: Profile image display in switching dialogs
 - ✅ **Consistent Behavior**: Same avatar handling across all interfaces
 
 #### Asset Management
 
 **Image Assets**:
+
 - `assets/images/male.png` (1.9MB) - Male student avatars
 - `assets/images/female.png` (1.5MB) - Female student avatars
 - Properly declared in `pubspec.yaml` for Flutter asset system
 
 **Fallback System**:
+
 - Professional placeholder avatars with person icons
 - Theme-aware colors and sizing
 - Consistent appearance across all screens
@@ -2993,16 +3100,19 @@ static Widget buildGenderAvatarWithImageAsset({
 #### Key Benefits
 
 **User Experience**:
+
 - ✅ **Real Profile Images**: Actual user photos instead of generic placeholders
 - ✅ **Visual Consistency**: Professional appearance across all screens
 - ✅ **Gender Recognition**: Intelligent avatar selection based on names
 
 **Performance**:
+
 - ✅ **Optimized Widgets**: Const constructors for better rebuild performance
 - ✅ **Efficient Loading**: Proper asset management and error handling
 - ✅ **Memory Management**: Efficient widget reuse and state management
 
 **Development**:
+
 - ✅ **Clean Code**: Well-organized AvatarUtils class with clear methods
 - ✅ **Maintainable**: Easy to add new students or modify avatar logic
 - ✅ **Scalable**: System can easily accommodate more users and avatar types
@@ -3016,6 +3126,7 @@ static Widget buildGenderAvatarWithImageAsset({
 #### 1. Avatar System Optimization
 
 **Account Selection Screen Enhancements**:
+
 - ✅ **Real Avatar Images**: Replaced placeholder icons with actual user profile pictures
 - ✅ **Gender-Based Selection**: Intelligent avatar mapping (Pratibha→female.png, Aman/Aryan→male.png)
 - ✅ **Performance Optimized**: Const constructors for better widget rebuild performance
@@ -3023,6 +3134,7 @@ static Widget buildGenderAvatarWithImageAsset({
 - ✅ **Theme Integration**: Dark/light mode aware colors and styling
 
 **AvatarUtils Class Refinement**:
+
 - ✅ **Clean Implementation**: Removed unnecessary `simpleAssetTest()` method
 - ✅ **Multiple Methods**: Provides different avatar building approaches for flexibility
 - ✅ **Error Handling**: Graceful fallbacks with professional placeholder avatars
@@ -3031,11 +3143,13 @@ static Widget buildGenderAvatarWithImageAsset({
 #### 2. Home Screen Interface Cleanup
 
 **Debug Element Removal**:
+
 - ✅ **Direct Asset Test Section**: Completely removed unnecessary test interface
 - ✅ **Professional Appearance**: Clean, production-ready home screen
 - ✅ **Maintained Functionality**: All essential features preserved
 
 **Preserved Features**:
+
 - ✅ **User Avatar**: Header still shows proper user avatar using AvatarUtils
 - ✅ **Grid Cards**: Homework, Fees, Multimedia, Academics, Time Table, Support
 - ✅ **Announcements**: Carousel and live updates working correctly
@@ -3044,11 +3158,13 @@ static Widget buildGenderAvatarWithImageAsset({
 #### 3. Code Quality Improvements
 
 **Const Constructor Optimizations**:
+
 - ✅ **TextStyle Constructors**: Made const for Terms of Service and Privacy Policy links
 - ✅ **Performance Benefits**: Flutter can optimize widget rebuilds and reuse const widgets
 - ✅ **Memory Efficiency**: Const widgets are created once and reused throughout the app
 
 **Code Analysis Results**:
+
 - ✅ **No Syntax Errors**: All files pass Flutter analysis
 - ✅ **No Linting Issues**: Clean code with proper formatting
 - ✅ **Build Success**: APK builds without errors
@@ -3056,11 +3172,13 @@ static Widget buildGenderAvatarWithImageAsset({
 #### 4. Asset Management Optimization
 
 **Image Asset Configuration**:
+
 - ✅ **Proper Declarations**: All avatar images properly declared in `pubspec.yaml`
 - ✅ **File Structure**: Organized in `assets/images/` directory
 - ✅ **Accessibility**: Assets are accessible and load correctly
 
 **Avatar Images**:
+
 - ✅ **male.png**: 1.9MB - Working correctly for male students
 - ✅ **female.png**: 1.5MB - Working correctly for female students
 - ✅ **Error Handling**: Graceful fallbacks when images fail to load
@@ -3068,12 +3186,14 @@ static Widget buildGenderAvatarWithImageAsset({
 #### 5. Overall System Health
 
 **Performance Metrics**:
+
 - ✅ **Widget Rebuilds**: Optimized with const constructors
 - ✅ **Memory Usage**: Efficient avatar handling and widget reuse
 - ✅ **Build Time**: Fast compilation and building
 - ✅ **Runtime Performance**: Smooth app execution with 120Hz refresh rate support
 
 **Code Quality**:
+
 - ✅ **Clean Architecture**: Well-organized, maintainable code
 - ✅ **Consistent Patterns**: Avatar handling follows established patterns
 - ✅ **Error Handling**: Robust fallback systems throughout
@@ -3082,13 +3202,16 @@ static Widget buildGenderAvatarWithImageAsset({
 ### Summary of Changes
 
 **Files Modified**:
+
 1. `lib/presentation/screens/auth/account_selection_screen.dart`
+
    - Added AvatarUtils import
    - Implemented real avatar images
    - Added const constructor optimizations
    - Updated account data with proper avatar paths
 
 2. `lib/presentation/screens/dashboard/home_screen.dart`
+
    - Removed "Direct Asset Test" section
    - Cleaned up interface for production use
    - Maintained all essential functionality
@@ -3120,11 +3243,13 @@ The payment system implements a three-tier status management system designed for
 ### Key Components
 
 #### 1. Status Management (`PaymentStatus` enum)
+
 - **Unpaid**: Initial state, user can initiate payment
 - **Pending**: Payment proof submitted, awaiting verification
 - **Paid**: Payment verified and approved by school
 
 #### 2. Payment Process Flow
+
 1. **Fee Selection**: User selects unpaid fee from fees list
 2. **QR Payment**: QR code page opens with UPI integration
 3. **Payment Proof**: User uploads payment screenshot
@@ -3133,6 +3258,7 @@ The payment system implements a three-tier status management system designed for
 6. **Final Status**: Changes to "Paid" after verification
 
 #### 3. Technical Implementation
+
 - **QR Generation**: Dynamic UPI QR codes using `qr_flutter`
 - **Deep Linking**: Direct UPI app integration via `url_launcher`
 - **Image Handling**: Payment proof upload via `image_picker`
@@ -3142,18 +3268,21 @@ The payment system implements a three-tier status management system designed for
 ### Payment Integration Points
 
 #### Fees Screen (`fees_card.dart`)
+
 - Manages payment status display and updates
 - Handles navigation to payment page
 - Provides success feedback to users
 - Tracks transaction IDs and payment dates
 
 #### Payment Page (`payment_page.dart`)
+
 - Generates dynamic UPI QR codes
 - Integrates with UPI payment apps
 - Handles payment proof upload
 - Returns payment submission status
 
 #### Payment Success Screen (`payment_success_screen.dart`)
+
 - Displays payment confirmation details
 - Shows status-appropriate UI (pending vs paid)
 - Generates PDF receipts for successful payments
@@ -3520,19 +3649,22 @@ Scaffold(
 ### WhatsApp-Style Chat System
 
 #### 1. Enhanced Message Model
+
 - **File**: `lib/core/models/message_model.dart`
 - **New Field**: Added `date` property for date separator integration
 - **Purpose**: Better chat organization and date-based grouping
 
 #### 2. Chat Date Separator Widget
+
 - **File**: `lib/presentation/widgets/chat_date_separator.dart`
-- **Features**: 
+- **Features**:
   - Smart date formatting ("Today", "Yesterday", specific dates)
   - Custom styling: 0xFF13181C background, 0xFF91969A text
   - Bold typography (FontWeight.w600) for better readability
   - Clean design without decorative lines
 
 #### 3. Enhanced Chat Message Bubble
+
 - **File**: `lib/presentation/widgets/chat_message_bubble.dart`
 - **New Features**:
   - Custom long-press duration (300ms) for faster selection
@@ -3541,6 +3673,7 @@ Scaffold(
   - WhatsApp-style selection highlighting
 
 #### 4. Advanced Chat Detail Screen
+
 - **File**: `lib/presentation/screens/multimedia/chat_detail_screen.dart`
 - **New Functionality**:
   - Dynamic AppBar showing selection count
@@ -3550,6 +3683,7 @@ Scaffold(
   - Automatic deselection after copying
 
 #### 5. Custom Toast System
+
 - **Implementation**: Floating overlay-based notifications
 - **Features**:
   - Positioned at 75% screen height (WhatsApp-style)
@@ -3558,6 +3692,7 @@ Scaffold(
   - Subtle shadows and rounded corners
 
 #### 6. Home Screen UI Cleanup
+
 - **File**: `lib/presentation/widgets/live_update_grid_item.dart`
 - **Changes**: Removed decorative lines under notice cards
 - **Result**: Cleaner, more modern appearance
@@ -3565,16 +3700,19 @@ Scaffold(
 ### Technical Architecture Improvements
 
 #### 1. State Management
+
 - **Selection State**: Centralized message selection management
 - **Provider Integration**: Enhanced chat detail provider with date support
 - **State Synchronization**: Bidirectional state sync between parent and child widgets
 
 #### 2. Performance Optimizations
+
 - **Custom Timer**: Reduced long-press duration from 500ms to 300ms
 - **RepaintBoundary**: Maintained performance optimizations
 - **Efficient Rendering**: Optimized selection state updates
 
 #### 3. User Experience Enhancements
+
 - **Responsive Selection**: Faster, more intuitive message selection
 - **Visual Feedback**: Clear selection indicators with WhatsApp-style colors
 - **Smart Copy Limits**: 2-message copy limit with user disclaimers
@@ -3653,3 +3791,137 @@ padding: EdgeInsets.all(MediaQuery.of(context).size.width * 0.04), // 4% padding
 ---
 
 This comprehensive guide provides a complete understanding of the Student App's architecture, components, and functionality. Each section details the purpose, features, and relationships between different parts of the codebase, making it easy for developers to understand and extend the application.
+
+## 🎨 Premium Animated Navigation Bar
+
+### Overview
+
+The app features a custom animated navigation bar that provides a premium, app-store-quality user experience with smooth animations and visual feedback.
+
+### Implementation: `lib/presentation/widgets/animated_nav_bar_item.dart`
+
+**Purpose**: Individual animated navigation bar item with premium animations
+**Features**:
+
+- **Elastic Bounce Animation**: Icons scale to 1.2x with elastic curve on selection
+- **Smooth Transitions**: 300ms animation duration for responsive feel
+- **Visual Feedback**: Blue indicator background (15% opacity) for selected state
+- **Icon Switching**: Animated transition between outlined and filled icons
+- **Text Animation**: Bold weight and color change on selection
+- **Performance Optimized**: Single animation controller, efficient rebuilds
+- **Lottie Ready**: Built-in support for Lottie animation upgrade
+
+### Animation Specifications
+
+**Icon Animation**:
+
+```dart
+Scale: 1.0 → 1.2
+Curve: Curves.elasticOut
+Duration: 300ms
+```
+
+**Indicator Background**:
+
+```dart
+Color: Colors.blue.withValues(alpha: 0.15)
+Border Radius: 16px
+Padding: 16px horizontal, 6px vertical
+Transition: 200ms with Curves.easeInOut
+```
+
+**Text Animation**:
+
+```dart
+Font Size: 11px
+Weight: normal → bold
+Color: iconColor → selectedIconColor
+Duration: 200ms
+```
+
+### Usage Example
+
+```dart
+AnimatedNavBarItem(
+  icon: Icons.home_outlined,
+  selectedIcon: Icons.home,
+  label: 'Home',
+  isSelected: _currentIndex == 0,
+  onTap: () {
+    setState(() => _currentIndex = 0);
+    _pageController.animateToPage(0);
+  },
+  color: iconColor,
+  selectedColor: selectedIconColor,
+  // lottieAsset: 'assets/animations/nav_home.json', // Optional Lottie upgrade
+)
+```
+
+### Lottie Animation Upgrade Path
+
+The widget is designed for easy Lottie animation integration:
+
+1. **Download Lottie Files**: Get animated icons from [LottieFiles.com](https://lottiefiles.com)
+
+   - Search for: "home icon animated", "explore icon", "profile icon"
+   - Download as JSON format
+   - Keep animations under 2 seconds and 50KB
+
+2. **Add to Assets**: Place files in `assets/animations/`
+
+   ```
+   assets/animations/nav_home.json
+   assets/animations/nav_explore.json
+   assets/animations/nav_profile.json
+   ```
+
+3. **Update pubspec.yaml**: Ensure files are included
+
+   ```yaml
+   flutter:
+     assets:
+       - assets/animations/nav_home.json
+       - assets/animations/nav_explore.json
+       - assets/animations/nav_profile.json
+   ```
+
+4. **Enable in Dashboard**: Uncomment `lottieAsset` parameters in `dashboard_screen.dart`
+   ```dart
+   lottieAsset: 'assets/animations/nav_home.json',
+   ```
+
+### Performance Considerations
+
+- **Optimized for Older Devices**: Animations are lightweight and efficient
+- **Single Animation Controller**: Minimal memory overhead
+- **Efficient Rebuilds**: Only animates when selection state changes
+- **No Jank**: Smooth 60fps animations on all devices
+- **Lottie Optimization**: When using Lottie, animations play once (no loop)
+
+### Design Philosophy
+
+The animated navigation bar follows these principles:
+
+- **Immediate Feedback**: Animations start instantly on tap
+- **Smooth Transitions**: No abrupt changes, everything fades/scales smoothly
+- **Clear State**: Selected item is always visually distinct
+- **Premium Feel**: Elastic bounce gives app-store quality experience
+- **Accessibility**: Maintains proper contrast ratios and touch targets
+
+### Future Enhancements
+
+Potential improvements for future versions:
+
+- Haptic feedback on tap
+- Custom animation curves per icon
+- Badge support for notifications
+- Long-press actions
+- Swipe gestures between tabs
+
+---
+
+**Related Files**:
+
+- Implementation: `lib/presentation/widgets/animated_nav_bar_item.dart`
+- Usage: `lib/presentation/screens/dashboard/dashboard_screen.dart`
+- Guide: `ANIMATED_NAV_BAR_GUIDE.md`

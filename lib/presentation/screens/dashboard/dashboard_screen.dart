@@ -1,6 +1,5 @@
 // lib/presentation/screens/dashboard/dashboard_screen.dart
 
-import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,9 +9,7 @@ import 'package:student_app/presentation/screens/dashboard/profile_screen.dart';
 import 'package:student_app/presentation/screens/explore/explore_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
-  final bool playConfettiOnStart;
-
-  const DashboardScreen({super.key, this.playConfettiOnStart = false});
+  const DashboardScreen({super.key});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -20,7 +17,6 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final PageController _pageController = PageController();
-  late ConfettiController _confettiController;
   int _currentIndex = 0;
 
   Map<String, String> _selectedStudent = {
@@ -53,17 +49,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _loadSelectedStudent();
-
-    _confettiController =
-        ConfettiController(duration: const Duration(seconds: 2));
-
-    if (widget.playConfettiOnStart) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _confettiController.play();
-      });
-    } else {
-      _checkAndShowConfetti();
-    }
     _updateNotificationCount();
     _requestStoragePermissionOnStartup();
   }
@@ -98,29 +83,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Future<void> _checkAndShowConfetti() async {
-    final prefs = await SharedPreferences.getInstance();
-    final bool shouldShow = prefs.getBool('showConfetti') ?? false;
-
-    if (shouldShow) {
-      if (mounted) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _confettiController.play();
-        });
-      }
-      await prefs.setBool('showConfetti', false);
-    }
-  }
-
   void _updateNotificationCount() {
     setState(() => _unreadNotifications = 6);
   }
 
   Future<void> _switchAccount(Map<String, String> student) async {
     if (_selectedStudent == student) return;
-    if (_confettiController.state == ConfettiControllerState.playing) {
-      _confettiController.stop();
-    }
     if (!mounted) return;
     setState(() => _selectedStudent = student);
     await Future.delayed(const Duration(milliseconds: 50));
@@ -139,7 +107,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void dispose() {
     _pageController.dispose();
-    _confettiController.dispose();
     super.dispose();
   }
 
@@ -229,25 +196,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          if (_currentIndex == 0)
-            Align(
-              alignment: Alignment.topCenter,
-              child: ConfettiWidget(
-                confettiController: _confettiController,
-                blastDirectionality: BlastDirectionality.explosive,
-                shouldLoop: false,
-                colors: const [
-                  Colors.red,
-                  Colors.blue,
-                  Colors.green,
-                  Colors.yellow,
-                  Colors.orange,
-                  Colors.purple,
-                ],
-                numberOfParticles: 30,
-                gravity: 0.2,
-              ),
-            ),
         ],
       ),
     );
